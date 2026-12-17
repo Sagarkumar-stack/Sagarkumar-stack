@@ -984,12 +984,6 @@ body {
   margin-bottom: 12px;
 }
 
-.sample-review-note {
-  margin: 0 0 18px;
-  color: var(--site-muted);
-  font-size: 0.82rem;
-}
-
 .places-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1081,28 +1075,6 @@ body {
   border-radius: 17px;
   background: #fff;
   box-shadow: 0 10px 30px rgba(16, 27, 51, 0.045);
-}
-
-.review-demo-notice {
-  margin: 0 0 16px;
-  padding: 10px 13px;
-  border: 1px solid #ead796;
-  border-radius: 10px;
-  color: #594900;
-  background: #fff9df;
-  font-size: 0.82rem;
-}
-
-.review-demo-label {
-  display: inline-flex;
-  margin-bottom: 10px;
-  padding: 4px 7px;
-  border-radius: 999px;
-  color: #594900;
-  background: #fff0b8;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
 }
 
 .review-stars {

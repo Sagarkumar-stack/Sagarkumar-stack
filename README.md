@@ -58,3 +58,15 @@ npm.cmd run dev:api
 npm.cmd run dev:web
 npm.cmd run dev:mobile
 ```
+
+## Public Web Hosting (Render)
+
+The root `render.yaml` defines a free Render web service that builds the monorepo and serves the web app and API from one URL. Free API instances may sleep when idle and take time to wake up. MongoDB Atlas and an SMTP provider are separate services; the local MongoDB database is not uploaded.
+
+1. Push this repository to GitHub and create a new Blueprint in the Render dashboard from `Sagarkumar-stack/Sagarkumar-stack`.
+2. Before deploying, create an Atlas database user and allow the Render service to connect. Add its connection string as `MONGODB_URI` in the Render environment settings.
+3. Configure `FASTGO_ADMIN_EMAIL`, a new strong `FASTGO_ADMIN_PASSWORD`, and `FASTGO_WEB_URL` with the final `https://...onrender.com` address. Do not reuse local credentials.
+4. Configure a verified SMTP sender and add `FASTGO_SMTP_HOST`, `FASTGO_SMTP_USER`, `FASTGO_SMTP_PASSWORD`, and `FASTGO_SMTP_FROM`. Keep the generated `FASTGO_JWT_SECRET` private.
+5. Deploy and wait for the `/api/health` check to pass. The website and API then use the same public URL.
+
+Set secrets only in the provider's private environment settings, never in Git, chat, or frontend variables. This deployment starts with the MongoDB records already present in Atlas; it does not copy local customer or booking data.

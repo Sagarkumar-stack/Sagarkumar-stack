@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: fastgo
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm --workspace=@fastgo/api start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: FASTGO_JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: FASTGO_WEB_URL
+        sync: false
+      - key: FASTGO_ADMIN_EMAIL
+        sync: false
+      - key: FASTGO_ADMIN_PASSWORD
+        sync: false
+      - key: FASTGO_SMTP_HOST
+        sync: false
+      - key: FASTGO_SMTP_PORT
+        value: "587"
+      - key: FASTGO_SMTP_SECURE
+        value: "false"
+      - key: FASTGO_SMTP_USER
+        sync: false
+      - key: FASTGO_SMTP_PASSWORD
+        sync: false
+      - key: FASTGO_SMTP_FROM
+        sync: false

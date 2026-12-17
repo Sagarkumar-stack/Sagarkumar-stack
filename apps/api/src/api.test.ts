@@ -218,18 +218,20 @@ test('FastGo V1 API: advance calendar, first-booking 20% offer, admin approval, 
     assert.equal(duplicateReview.status, 409);
     const publicReviews = await fetch(`${srv.baseUrl}/api/reviews`);
     const { reviews } = (await publicReviews.json()) as {
-      reviews: Array<{ rating: number; comment: string; customerName: string; isDemo?: boolean }>;
+      reviews: Array<{ id: string; rating: number; comment: string; customerName: string; isDemo?: boolean }>;
     };
     assert.ok(reviews.some((item) => item.rating === 5 && item.comment === 'A pleasant and easy rental experience.'));
-    const demoReviews = reviews.filter((item) => item.isDemo);
-    assert.equal(demoReviews.length, 12);
-    assert.ok(demoReviews.every((item) => item.customerName.startsWith('Demo Rider ')));
+    assert.ok(reviews.some((item) => item.customerName === 'Sam C.'));
+    assert.ok(!reviews.some((item) => item.isDemo));
+
     await initializeMongoData(srv.db);
     const repeatedSeedResponse = await fetch(`${srv.baseUrl}/api/reviews`);
     const { reviews: repeatedSeedReviews } = (await repeatedSeedResponse.json()) as {
       reviews: Array<{ isDemo?: boolean }>;
     };
-    assert.equal(repeatedSeedReviews.filter((item) => item.isDemo).length, 12);
+    assert.equal(repeatedSeedReviews.length, reviews.length);
+    assert.ok(!repeatedSeedReviews.some((item) => item.isDemo));
+    assert.equal(await srv.db.collection('reviews').countDocuments({ isDemo: true }), 0);
 
     const depRes = await fetch(`${srv.baseUrl}/api/admin/bookings/${booking.id}/deposit`, {
       method: 'POST',
@@ -1263,5 +1265,30 @@ test('SQLite import refuses to overwrite an existing MongoDB dataset', async () 
     await db.dropDatabase();
     await client.close();
     fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test('Mongo initialization removes legacy demo reviews without adding sample reviews', async () => {
+  const srv = await startTestServer();
+  try {
+    assert.equal(await srv.db.collection('reviews').countDocuments({ isDemo: true }), 0);
+    await srv.db.collection('reviews').insertOne({
+      _id: 'demo-review-cleanup-test',
+      id: 'demo-review-cleanup-test',
+      bookingId: 'demo-booking-review-cleanup-test',
+      userId: 'demo-user-review-cleanup-test',
+      customerName: 'Demo Rider',
+      rating: 5,
+      comment: 'This sample review must be removed.',
+      createdAt: new Date().toISOString(),
+      isDemo: true,
+    });
+
+    await initializeMongoData(srv.db);
+
+    assert.equal(await srv.db.collection('reviews').countDocuments({ isDemo: true }), 0);
+    assert.equal(await srv.db.collection('reviews').countDocuments({ id: /^demo-review-/ }), 0);
+  } finally {
+    await srv.close();
   }
 });

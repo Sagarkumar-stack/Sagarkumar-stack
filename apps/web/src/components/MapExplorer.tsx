@@ -1153,15 +1153,9 @@ export function MapExplorer({
         {reviews.length === 0 && (
           <p className="review-empty">Verified rider reviews will appear here after completed rentals.</p>
         )}
-        {reviews.some((review) => review.isDemo) && (
-          <p className="review-demo-notice" role="note">
-            Demo reviews are sample content only; they are not actual customer testimonials.
-          </p>
-        )}
         <div className="reviews-grid">
           {reviews.map((review) => (
             <article className="review-card" key={review.id}>
-              {review.isDemo && <span className="review-demo-label">DEMO SAMPLE</span>}
               <div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>
                 {Array.from({ length: review.rating }, (_, index) => <Star key={index} size={16} fill="currentColor" />)}
               </div>

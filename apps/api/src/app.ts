@@ -348,13 +348,10 @@ function mapReview(row: Record<string, unknown>): CustomerReview {
   const nameParts = String(row.customerName).trim().split(/\s+/);
   return {
     id: String(row.id),
-    customerName: row.isDemo
-      ? String(row.customerName)
-      : nameParts.length > 1 ? `${nameParts[0]} ${nameParts[1][0]}.` : nameParts[0],
+    customerName: nameParts.length > 1 ? `${nameParts[0]} ${nameParts[1][0]}.` : nameParts[0],
     rating: Number(row.rating),
     comment: String(row.comment),
     createdAt: String(row.createdAt),
-    ...(row.isDemo ? { isDemo: true } : {}),
   };
 }
 
@@ -471,6 +468,13 @@ function hasVerifiedBookingKyc(userRow: Record<string, unknown>): boolean {
 
 export function createApp(db: Db, backupDir?: string, emailSender: AuthEmailSender = sendAuthEmail) {
   const app = express();
+  const webIndexPath = path.resolve(process.cwd(), '..', 'web', 'dist', 'index.html');
+  if (process.env.NODE_ENV === 'production') {
+    if (!fs.existsSync(webIndexPath)) {
+      throw new Error(`Production web build not found at ${webIndexPath}`);
+    }
+    app.use(express.static(path.dirname(webIndexPath), { index: false }));
+  }
   app.set('json replacer', (key: string, value: unknown) => key === '_id' ? undefined : value);
   app.use(cors());
   app.use(
@@ -1044,9 +1048,7 @@ export function createApp(db: Db, backupDir?: string, emailSender: AuthEmailSend
     const names = new Map(users.map((user) => [String(user.id), String(user.name)]));
     const rows = reviews.map((review) => ({
       ...review,
-      customerName: review.isDemo && review.customerName
-        ? String(review.customerName)
-        : names.get(String(review.userId)) ?? 'FASTGO Customer',
+      customerName: names.get(String(review.userId)) ?? 'FASTGO Customer',
     }));
     res.json({ reviews: rows.map(mapReview) });
   });
@@ -2731,6 +2733,18 @@ export function createApp(db: Db, backupDir?: string, emailSender: AuthEmailSend
     ).sort({ createdAt: -1 }).limit(100).toArray();
     res.json({ errors });
   });
+
+  if (process.env.NODE_ENV === 'production') {
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path === '/api' || req.path.startsWith('/api/') || !req.accepts('html')) {
+        next();
+        return;
+      }
+      res.sendFile(webIndexPath, (error) => {
+        if (error) next(error);
+      });
+    });
+  }
 
   app.use(async (error: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (res.headersSent) {

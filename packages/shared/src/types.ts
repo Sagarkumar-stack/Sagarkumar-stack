@@ -156,7 +156,6 @@ export interface CustomerReview {
   rating: number;
   comment: string;
   createdAt: string;
-  isDemo?: boolean;
 }
 
 export interface AvailabilitySlot {

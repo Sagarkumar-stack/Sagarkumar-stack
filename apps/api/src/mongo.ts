@@ -9,21 +9,6 @@ import { hashPassword } from './auth.ts';
 
 type FastgoDocument = Document & { _id: string };
 
-const DEMO_REVIEW_SAMPLES = [
-  { customerName: 'Demo Rider 01', rating: 5, comment: 'The booking steps were easy to follow, and the pickup details were clear.' },
-  { customerName: 'Demo Rider 02', rating: 4, comment: 'The scooter was clean and ready at the agreed pickup time.' },
-  { customerName: 'Demo Rider 03', rating: 5, comment: 'A convenient way to explore Semiliguda. Support answered my questions quickly.' },
-  { customerName: 'Demo Rider 04', rating: 4, comment: 'The price was clear before booking, and the vehicle handover was smooth.' },
-  { customerName: 'Demo Rider 05', rating: 5, comment: 'Easy to reserve and straightforward to collect. I would consider booking again.' },
-  { customerName: 'Demo Rider 06', rating: 4, comment: 'The bike suited my local trip, and the return instructions were simple.' },
-  { customerName: 'Demo Rider 07', rating: 5, comment: 'Helpful staff and a simple booking process from start to finish.' },
-  { customerName: 'Demo Rider 08', rating: 4, comment: 'Good option for getting around town. The booking information was easy to understand.' },
-  { customerName: 'Demo Rider 09', rating: 5, comment: 'Pickup was convenient, and the scooter made local errands much easier.' },
-  { customerName: 'Demo Rider 10', rating: 4, comment: 'Clear rental options and a friendly handover. The overall process felt simple.' },
-  { customerName: 'Demo Rider 11', rating: 5, comment: 'The team explained the rental details clearly and helped me get started.' },
-  { customerName: 'Demo Rider 12', rating: 4, comment: 'A useful local rental service with clear pricing and easy return guidance.' },
-] as const;
-
 export async function connectMongo(uri: string, databaseName?: string): Promise<{ client: MongoClient; db: Db }> {
   if (!uri.trim()) throw new Error('MONGODB_URI must be configured');
   const client = new MongoClient(uri, { appName: 'FASTGO API' });
@@ -89,27 +74,7 @@ export async function initializeMongoData(db: Db): Promise<void> {
       { upsert: true },
     ),
   ]);
-  await Promise.all(
-    DEMO_REVIEW_SAMPLES.map((sample, index) => {
-      const suffix = String(index + 1).padStart(2, '0');
-      const id = `demo-review-${suffix}`;
-      return db.collection<FastgoDocument>('reviews').updateOne(
-        { id },
-        {
-          $setOnInsert: {
-            _id: id,
-            id,
-            bookingId: `demo-booking-review-${suffix}`,
-            userId: `demo-rider-${suffix}`,
-            ...sample,
-            createdAt: new Date(Date.now() - index * 24 * 60 * 60 * 1000).toISOString(),
-            isDemo: true,
-          },
-        },
-        { upsert: true },
-      );
-    }),
-  );
+  await db.collection<FastgoDocument>('reviews').deleteMany({ isDemo: true });
 }
 
 export async function ensureMongoAdmin(db: Db): Promise<void> {
