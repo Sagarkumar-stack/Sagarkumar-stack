@@ -1,0 +1,16 @@
+{
+  "name": "fastgo-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@fastgo/api run dev",
+    "dev:web": "npm --workspace=@fastgo/web run dev",
+    "dev:mobile": "npm --workspace=@fastgo/mobile run start",
+    "build": "npm --workspace=@fastgo/shared run build && npm --workspace=@fastgo/api run build && npm --workspace=@fastgo/web run build",
+    "test": "npm --workspace=@fastgo/shared test && npm --workspace=@fastgo/api test"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "FASTGO",
+    "slug": "fastgo-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "fastgo",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.fastgo.mobile"
+    },
+    "android": {
+      "package": "app.fastgo.mobile"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# Dependencies
+**/node_modules/
+
+# Local configuration and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Generated output
+**/dist/
+**/build/
+**/coverage/
+**/.expo/
+**/web-build/
+*.log
+*.tsbuildinfo
+
+# Local databases and signing keys
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.keystore
+**/*.jks
