@@ -16,10 +16,6 @@ const defaultLegacyPath = path.resolve(
 if (process.env.NODE_ENV === 'production' && (process.env.FASTGO_JWT_SECRET?.trim().length ?? 0) < 32) {
   throw new Error('FASTGO_JWT_SECRET must contain at least 32 characters in production');
 }
-if (process.env.NODE_ENV === 'production' && (!process.env.FASTGO_SMTP_HOST?.trim() || !process.env.FASTGO_SMTP_FROM?.trim())) {
-  throw new Error('FASTGO_SMTP_HOST and FASTGO_SMTP_FROM must be configured in production');
-}
-
 async function start(): Promise<void> {
   const uri = process.env.MONGODB_URI?.trim();
   if (!uri) throw new Error('MONGODB_URI must be configured');
