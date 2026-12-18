@@ -468,6 +468,7 @@ function hasVerifiedBookingKyc(userRow: Record<string, unknown>): boolean {
 
 export function createApp(db: Db, backupDir?: string, emailSender: AuthEmailSender = sendAuthEmail) {
   const app = express();
+  app.set('trust proxy', 1);
   const webIndexPath = path.resolve(process.cwd(), '..', 'web', 'dist', 'index.html');
   if (process.env.NODE_ENV === 'production') {
     if (!fs.existsSync(webIndexPath)) {
